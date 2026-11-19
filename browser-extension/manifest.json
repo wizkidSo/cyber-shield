@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "CyberShield Web Protection",
+  "version": "1.0.0",
+  "description": "Detect suspicious websites and phishing links while browsing.",
+  "permissions": [
+    "storage",
+    "tabs"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*",
+    "http://127.0.0.1:5500/*"
+  ],
+  "action": {
+    "default_title": "CyberShield Web Protection",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://127.0.0.1:5500/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}

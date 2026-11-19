@@ -139,56 +139,153 @@ async function scanURL() {
 }
 
 // ==============================
-// DISPLAY SCAN RESULT
+// DISPLAY SCAN RESULT - PROFESSIONAL UI
 // ==============================
 
 function displayResult(data) {
     const card = document.createElement("div");
+    card.className = "email-result-card";
 
-    card.className = "result-card " + getResultClass(data.result);
+    const result = String(data.result || "UNKNOWN").toUpperCase();
 
-    const heading = document.createElement("h2");
-    heading.textContent = data.result || "Unknown";
+    const riskScore = Math.max(
+        0,
+        Math.min(100, Number(data.risk_score) || 0)
+    );
 
-    const score = document.createElement("p");
-    score.textContent = "Risk Score: " + data.risk_score + "/100";
+    let riskClass = "email-risk-unknown";
+    let riskLabel = "UNKNOWN";
 
-    const scannedURL = document.createElement("p");
-    scannedURL.textContent = "URL: " + (data.url || "");
-
-    const explanationHeading = document.createElement("h3");
-    explanationHeading.textContent = "Analysis";
-
-    const explanation = document.createElement("p");
-    explanation.textContent =
-        data.explanation || "No explanation available.";
-
-    const indicatorsHeading = document.createElement("h3");
-    indicatorsHeading.textContent = "Detected Indicators";
-
-    const indicatorsList = document.createElement("ul");
-
-    if (Array.isArray(data.indicators) && data.indicators.length > 0) {
-        data.indicators.forEach(function (indicator) {
-            const item = document.createElement("li");
-            item.textContent = indicator;
-            indicatorsList.appendChild(item);
-        });
-    } else {
-        const item = document.createElement("li");
-        item.textContent = "No indicators reported.";
-        indicatorsList.appendChild(item);
+    if (result === "SAFE" || result === "LOW_RISK") {
+        riskClass = "email-risk-low";
+        riskLabel = "LOW RISK";
+    } else if (result === "SUSPICIOUS") {
+        riskClass = "email-risk-suspicious";
+        riskLabel = "SUSPICIOUS";
+    } else if (
+        result === "PHISHING" ||
+        result === "HIGH_RISK"
+    ) {
+        riskClass = "email-risk-high";
+        riskLabel = "HIGH RISK";
     }
 
-    card.append(
-        heading,
-        score,
-        scannedURL,
-        explanationHeading,
-        explanation,
-        indicatorsHeading,
-        indicatorsList
+    // Header
+    const header = document.createElement("div");
+    header.className = "email-result-header";
+
+    const headingGroup = document.createElement("div");
+
+    const heading = document.createElement("h3");
+    heading.textContent = "URL Scan Report";
+
+    const subtitle = document.createElement("p");
+    subtitle.textContent = `Scan ID: ${data.scan_id ?? "N/A"}`;
+
+    headingGroup.append(heading, subtitle);
+
+    const badge = document.createElement("span");
+    badge.className = `email-risk-badge ${riskClass}`;
+    badge.textContent = riskLabel;
+
+    header.append(headingGroup, badge);
+    card.appendChild(header);
+
+    // Risk score
+    const scorePanel = document.createElement("div");
+    scorePanel.className = "email-score-panel";
+
+    const scoreTop = document.createElement("div");
+    scoreTop.className = "email-score-top";
+
+    const scoreLabel = document.createElement("span");
+    scoreLabel.className = "email-score-label";
+    scoreLabel.textContent = "URL Risk Score";
+
+    const scoreValue = document.createElement("span");
+    scoreValue.className = "email-score-value";
+    scoreValue.textContent = `${riskScore}/100`;
+
+    scoreTop.append(scoreLabel, scoreValue);
+
+    const track = document.createElement("div");
+    track.className = "email-score-track";
+    track.setAttribute("role", "progressbar");
+    track.setAttribute("aria-label", "URL risk score");
+    track.setAttribute("aria-valuemin", "0");
+    track.setAttribute("aria-valuemax", "100");
+    track.setAttribute("aria-valuenow", String(riskScore));
+
+    const fill = document.createElement("div");
+    fill.className = `email-score-fill ${riskClass}`;
+    fill.style.width = `${riskScore}%`;
+
+    track.appendChild(fill);
+    scorePanel.append(scoreTop, track);
+    card.appendChild(scorePanel);
+
+    // Scanned URL
+    const scannedURL = document.createElement("div");
+    scannedURL.className = "email-detail-card";
+
+    const urlHeading = document.createElement("h4");
+    urlHeading.textContent = "Scanned URL";
+
+    const urlText = document.createElement("p");
+    urlText.textContent = data.url || "URL unavailable";
+
+    scannedURL.append(urlHeading, urlText);
+    card.appendChild(scannedURL);
+
+    // Explanation
+    const explanation = document.createElement("p");
+    explanation.className = "email-result-explanation";
+    explanation.textContent =
+        data.explanation || "No explanation was provided.";
+
+    card.appendChild(explanation);
+
+    // Safely create detail cards
+    function createDetailCard(title, entries, emptyMessage) {
+        const detailCard = document.createElement("div");
+        detailCard.className = "email-detail-card";
+
+        const cardHeading = document.createElement("h4");
+        cardHeading.textContent = title;
+
+        const list = document.createElement("ul");
+        list.className = "email-detail-list";
+
+        if (!Array.isArray(entries) || entries.length === 0) {
+            const item = document.createElement("li");
+            item.className = "email-empty-item";
+            item.textContent = emptyMessage;
+            list.appendChild(item);
+        } else {
+            entries.forEach(entry => {
+                const item = document.createElement("li");
+                item.textContent = String(entry);
+                list.appendChild(item);
+            });
+        }
+
+        detailCard.append(cardHeading, list);
+        return detailCard;
+    }
+
+    // Indicators
+    const resultGrid = document.createElement("div");
+    resultGrid.className = "email-result-grid";
+
+    resultGrid.appendChild(
+        createDetailCard(
+            "Detected Indicators",
+            data.indicators,
+            "No suspicious indicators were reported."
+        )
     );
+
+    card.appendChild(resultGrid);
 
     scanResult.replaceChildren(card);
 }
@@ -271,6 +368,9 @@ async function loadScanHistory() {
         }
 
         const scans = Array.isArray(data.scans) ? data.scans : [];
+        
+        // Update dashboard analytics charts
+        updateDashboardCharts(scans);
 
         // Update dashboard statistics using actual scan records.
         document.getElementById("totalScans").textContent = scans.length;
@@ -338,6 +438,119 @@ async function loadScanHistory() {
     }
 }
 
+// ==============================
+// DASHBOARD ANALYTICS
+// ==============================
+
+let scanActivityChart = null;
+let threatDistributionChart = null;
+
+function updateDashboardCharts(scans) {
+
+    // ------------------------------
+    // Scan Activity Chart
+    // ------------------------------
+
+    const activityCanvas = document.getElementById("scanActivityChart");
+
+    if (activityCanvas) {
+
+        // Group scans by date
+        const dateCounts = {};
+
+        scans.forEach(scan => {
+            if (!scan.created_at) return;
+
+            const date = new Date(scan.created_at).toLocaleDateString();
+
+            dateCounts[date] = (dateCounts[date] || 0) + 1;
+        });
+
+        const activityLabels = Object.keys(dateCounts);
+        const activityData = Object.values(dateCounts);
+
+        if (scanActivityChart) {
+            scanActivityChart.destroy();
+        }
+
+        scanActivityChart = new Chart(activityCanvas, {
+            type: "line",
+            data: {
+                labels: activityLabels,
+                datasets: [{
+                    label: "Scans",
+                    data: activityData,
+                    borderWidth: 3,
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            precision: 0
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // ------------------------------
+    // Threat Distribution Chart
+    // ------------------------------
+
+    const threatCanvas = document.getElementById("threatDistributionChart");
+
+    if (threatCanvas) {
+
+        const safeCount = scans.filter(
+            scan => scan.result === "SAFE"
+        ).length;
+
+        const suspiciousCount = scans.filter(
+            scan => scan.result === "SUSPICIOUS"
+        ).length;
+
+        const phishingCount = scans.filter(
+            scan => scan.result === "PHISHING"
+        ).length;
+
+        if (threatDistributionChart) {
+            threatDistributionChart.destroy();
+        }
+
+        threatDistributionChart = new Chart(threatCanvas, {
+            type: "doughnut",
+            data: {
+                labels: ["Safe", "Suspicious", "Phishing"],
+                datasets: [{
+                    data: [safeCount, suspiciousCount, phishingCount],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: "bottom"
+                    }
+                }
+            }
+        });
+    }
+}
+
 // Load history when the dashboard opens.
 loadScanHistory();
 
@@ -398,88 +611,6 @@ const emailText = emailInput.value.trim();
             );
         }
 
-        // // Build the result safely using textContent.
-        // const resultCard = document.createElement("div");
-        // resultCard.className = "scanner-card";
-        // resultCard.style.marginTop = "20px";
-
-        // const heading = document.createElement("h3");
-        // heading.textContent = "Email Analysis Result";
-        // resultCard.appendChild(heading);
-
-        // const classification = document.createElement("p");
-        // classification.textContent = `Classification: ${data.result}`;
-        // resultCard.appendChild(classification);
-
-        // const score = document.createElement("p");
-        // score.textContent = `Risk Score: ${data.risk_score}/100`;
-        // resultCard.appendChild(score);
-
-        // const explanation = document.createElement("p");
-        // explanation.textContent = data.explanation || "No explanation provided.";
-        // resultCard.appendChild(explanation);
-
-        // const indicatorsHeading = document.createElement("h4");
-        // indicatorsHeading.textContent = "Detected Indicators";
-        // resultCard.appendChild(indicatorsHeading);
-
-        // const indicatorsList = document.createElement("ul");
-
-        // (Array.isArray(data.indicators) ? data.indicators : [])
-        //     .forEach(indicator => {
-        //         const item = document.createElement("li");
-        //         item.textContent = indicator;
-        //         indicatorsList.appendChild(item);
-        //     });
-
-        // if (!indicatorsList.children.length) {
-        //     const item = document.createElement("li");
-        //     item.textContent = "No configured phishing indicators detected.";
-        //     indicatorsList.appendChild(item);
-        // }
-
-        // resultCard.appendChild(indicatorsList);
-
-        // const urlsHeading = document.createElement("h4");
-        // urlsHeading.textContent = "Extracted URLs";
-        // resultCard.appendChild(urlsHeading);
-
-        // const urlsList = document.createElement("ul");
-
-        // (Array.isArray(data.extracted_urls) ? data.extracted_urls : [])
-        //     .forEach(url => {
-        //         const item = document.createElement("li");
-        //         item.textContent = url;
-        //         urlsList.appendChild(item);
-        //     });
-
-        // if (!urlsList.children.length) {
-        //     const item = document.createElement("li");
-        //     item.textContent = "No URLs found in the email.";
-        //     urlsList.appendChild(item);
-        // }
-
-        // resultCard.appendChild(urlsList);
-
-        // const recommendationsHeading = document.createElement("h4");
-        // recommendationsHeading.textContent = "Safety Recommendations";
-        // resultCard.appendChild(recommendationsHeading);
-
-        // const recommendationsList = document.createElement("ul");
-
-        // (Array.isArray(data.recommendations) ? data.recommendations : [])
-        //     .forEach(recommendation => {
-        //         const item = document.createElement("li");
-        //         item.textContent = recommendation;
-        //         recommendationsList.appendChild(item);
-        //     });
-
-        // resultCard.appendChild(recommendationsList);
-
-        // emailScanResult.replaceChildren(resultCard);
-
-        
-        // Refresh statistics and history after a successful scan.
 
         // Build a professional result card safely.
         const resultCard = document.createElement("div");

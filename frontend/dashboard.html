@@ -188,6 +188,34 @@
 
         </section>
 
+<!-- =========================
+     DASHBOARD ANALYTICS
+========================= -->
+
+<section class="analytics-grid">
+
+    <!-- Scan Activity Chart -->
+    <div class="analytics-card">
+        <div class="analytics-card-header">
+            <h3>Scan Activity</h3>
+            <p>Your security scanning activity</p>
+        </div>
+
+        <canvas id="scanActivityChart"></canvas>
+    </div>
+
+    <!-- Threat Distribution Chart -->
+    <div class="analytics-card">
+        <div class="analytics-card-header">
+            <h3>Threat Distribution</h3>
+            <p>Overview of scan results</p>
+        </div>
+
+        <canvas id="threatDistributionChart"></canvas>
+    </div>
+
+</section>
+
 
         <!-- =========================
              URL SCANNER
@@ -443,6 +471,7 @@
     <!-- =========================
          JAVASCRIPT
     ========================== -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
     <script src="js/dashboard.js"></script>
 

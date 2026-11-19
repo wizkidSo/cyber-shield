@@ -190,7 +190,6 @@ if (loginForm) {
                     "Unable to connect to server.";
 
             }
-
         }
     );
 
