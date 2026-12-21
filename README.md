@@ -1,1 +1,431 @@
+# 🛡️ CyberShield — Phishing Detection & Cybersecurity Platform
 
+<p align="center">
+  <strong>A Web-Based Platform for Detecting Suspicious URLs and Phishing Emails</strong>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.14-blue?logo=python" alt="Python">
+  <img src="https://img.shields.io/badge/FastAPI-Backend-009688?logo=fastapi" alt="FastAPI">
+  <img src="https://img.shields.io/badge/MySQL-Database-4479A1?logo=mysql" alt="MySQL">
+  <img src="https://img.shields.io/badge/JavaScript-Frontend-F7DF1E?logo=javascript&logoColor=black" alt="JavaScript">
+  <img src="https://img.shields.io/badge/Project-MCA-orange" alt="MCA Project">
+</p>
+
+## 📌 About the Project
+
+**CyberShield** is a web-based cybersecurity project designed to help users identify potential phishing attempts by analyzing suspicious URLs and email content.
+
+Phishing attacks often use deceptive links, urgent messages, and requests for sensitive information to trick users into revealing credentials or financial details. CyberShield analyzes configurable phishing indicators and presents understandable risk scores, explanations, and recommendations to help users make safer decisions.
+
+The platform combines a web frontend, a Python FastAPI backend, JWT-based authentication, and a MySQL database to provide an interactive security analysis experience.
+
+This project is being developed as part of my **Master of Computer Applications (MCA)** program.
+
+## 🎯 Project Objectives
+
+* Detect potential phishing indicators in URLs and email content.
+* Generate understandable risk scores and classifications.
+* Explain the indicators that contributed to a scan result.
+* Provide recommendations for safer online behavior.
+* Maintain a history of scans for authenticated users.
+* Demonstrate full-stack web development and REST API integration.
+* Explore practical applications of cybersecurity and threat analysis.
+
+## ✨ Features
+
+### 🔗 1. URL Phishing Scanner
+
+Analyze a URL for potential phishing indicators.
+
+* Accepts URLs for analysis.
+* Evaluates URL characteristics using configured detection rules.
+* Generates a risk score and classification.
+* Provides an explanation of the analysis.
+* Stores scan results for authenticated users.
+
+### 📧 2. Email Phishing Analyzer
+
+Analyze suspicious email subject and body text.
+
+* Detects configured urgency-related phrases.
+* Identifies potential requests for sensitive information.
+* Extracts URLs embedded in email content.
+* Checks extracted URLs for selected suspicious characteristics.
+* Calculates a risk score.
+* Classifies results as `LOW_RISK`, `SUSPICIOUS`, or `PHISHING`.
+* Provides safety recommendations.
+
+### 📊 3. Dashboard & Scan History
+
+The dashboard provides an overview of the user's scanning activity.
+
+* Total scan statistics.
+* Safe and suspicious scan counts.
+* High-risk scan counts.
+* Recent scan history.
+* Scan type, input, result, risk score, and date.
+
+### 🔐 4. Authentication
+
+* User registration and login.
+* JWT-based authentication.
+* Password hashing using Argon2.
+* Protected scanning and history endpoints.
+
+### 🧭 5. Explainable Results
+
+CyberShield presents more than a classification. It also provides information about detected indicators and suggested mitigation steps, making the results easier to understand.
+
+> **Important:** The current email analyzer uses rule-based detection. Its results are indicators for further investigation, not definitive proof that an email or URL is malicious or safe.
+
+## 🛠️ Technology Stack
+
+| Component         | Technologies                    |
+| ----------------- | ------------------------------- |
+| Frontend          | HTML5, CSS3, JavaScript         |
+| Backend           | Python, FastAPI                 |
+| API Server        | Uvicorn                         |
+| Database          | MySQL                           |
+| ORM               | SQLAlchemy                      |
+| Database Driver   | PyMySQL                         |
+| Data Validation   | Pydantic                        |
+| Authentication    | JWT                             |
+| Password Security | Argon2 password hashing         |
+| API Testing       | FastAPI Swagger UI              |
+| Development Tools | Visual Studio Code, Git, GitHub |
+
+## 🏗️ System Architecture
+
+```text
+                 ┌──────────────────────────┐
+                 │       Web Browser        │
+                 │                          │
+                 │    HTML, CSS, JavaScript │
+                 └────────────┬─────────────┘
+                              │
+                              │ HTTP / REST API
+                              ▼
+                 ┌──────────────────────────┐
+                 │      FastAPI Backend     │
+                 │                          │
+                 │ Authentication           │
+                 │ URL Analysis             │
+                 │ Email Analysis           │
+                 │ Scan History             │
+                 └────────────┬─────────────┘
+                              │
+                ┌─────────────┴─────────────┐
+                │                           │
+                ▼                           ▼
+     ┌────────────────────┐    ┌────────────────────┐
+     │  Analysis Services  │    │   MySQL Database   │
+     │                    │    │                    │
+     │ URL Analyzer       │    │ Users              │
+     │ Email Analyzer     │    │ Scan Records       │
+     └────────────────────┘    └────────────────────┘
+```
+
+## 📂 Project Structure
+
+```text
+cyber-phishing-detector/
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── database.py
+│   │   ├── security.py
+│   │   ├── dependencies.py
+│   │   │
+│   │   ├── models/
+│   │   │   ├── __init__.py
+│   │   │   ├── user.py
+│   │   │   └── scan.py
+│   │   │
+│   │   ├── routes/
+│   │   │   ├── auth.py
+│   │   │   └── scan.py
+│   │   │
+│   │   ├── schemas/
+│   │   │   ├── __init__.py
+│   │   │   ├── auth.py
+│   │   │   └── scan.py
+│   │   │
+│   │   ├── services/
+│   │   │   ├── url_analyzer.py
+│   │   │   └── email_analyzer.py
+│   │   │
+│   │   └── utils/
+│   │
+│   ├── requirements.txt
+│   └── .env
+│
+├── frontend/
+│   ├── index.html
+│   ├── login.html
+│   ├── register.html
+│   ├── dashboard.html
+│   │
+│   ├── css/
+│   │   ├── style.css
+│   │   └── auth.css
+│   │
+│   └── js/
+│       ├── auth.js
+│       └── dashboard.js
+│
+├── database/
+├── ml/
+└── README.md
+```
+
+*The structure above reflects the current project organization; individual files and planned modules may evolve during development.*
+
+## ⚙️ Installation & Setup
+
+Follow these instructions to run CyberShield locally on Windows.
+
+### Prerequisites
+
+Install the following:
+
+* Python compatible with the project dependencies.
+* MySQL Server.
+* Visual Studio Code or another code editor.
+* Git.
+
+### 1. Clone the Repository
+
+Replace the placeholder with your GitHub repository URL.
+
+```bash
+git clone https://github.com/YOUR_USERNAME/cyber-phishing-detector.git
+```
+
+Navigate to the project directory:
+
+```bash
+cd cyber-phishing-detector
+```
+
+### 2. Configure the Database
+
+Start MySQL and create the project database:
+
+```sql
+CREATE DATABASE cyber_phishing_db;
+```
+
+Configure the database connection using the environment variables expected by `backend/app/database.py`.
+
+Create a `backend/.env` file containing the required database connection settings and authentication configuration.
+
+Example configuration template:
+
+```env
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=cyber_phishing_db
+DB_USER=your_mysql_username
+DB_PASSWORD=your_mysql_password
+
+SECRET_KEY=replace_with_a_secure_random_secret
+```
+
+**Important:** These variable names are examples. Match them to the names actually used by your application. Never commit real database passwords, JWT secrets, or other credentials to GitHub.
+
+### 3. Set Up the Python Environment
+
+Open a terminal in the project root and navigate to the backend:
+
+```powershell
+cd backend
+```
+
+Create a virtual environment:
+
+```powershell
+python -m venv venv
+```
+
+Activate it in PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+If PowerShell blocks script execution, use the virtual environment's Python executable directly instead.
+
+Install dependencies:
+
+```powershell
+python -m pip install -r requirements.txt
+```
+
+### 4. Start the Backend
+
+From the `backend` directory, run:
+
+```powershell
+.\venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+The backend should be available at:
+
+**http://127.0.0.1:8000**
+
+### 5. Explore the API
+
+Open the FastAPI interactive documentation:
+
+**http://127.0.0.1:8000/docs**
+
+Use the available endpoints to register, log in, authorize requests, and test URL and email scanning.
+
+The exact request format depends on the schemas defined in the application.
+
+### 6. Start the Frontend
+
+Open a **second terminal** and navigate to the frontend directory:
+
+```powershell
+cd frontend
+```
+
+Start the local static web server:
+
+```powershell
+python -m http.server 5500
+```
+
+Open CyberShield in your browser:
+
+**http://127.0.0.1:5500**
+
+Register an account or log in to access the dashboard.
+
+> Keep both the frontend and backend terminals running while using the application.
+
+## 🔌 API Endpoints
+
+The following endpoints are part of the current application.
+
+| Method | Endpoint         | Purpose                                        |
+| ------ | ---------------- | ---------------------------------------------- |
+| POST   | `/scan/url`      | Analyze a URL                                  |
+| POST   | `/scan/email`    | Analyze email content                          |
+| GET    | `/scan/history`  | Retrieve the authenticated user's scan history |
+| GET    | `/health`        | Check backend health                           |
+| GET    | `/database-test` | Test database connectivity                     |
+
+Authentication endpoints are also implemented; consult `/docs` for their exact paths and request formats.
+
+Protected endpoints require a valid JWT access token.
+
+## 🧪 Example: Email Analysis
+
+Example request for `POST /scan/email`:
+
+```json
+{
+  "email_text": "URGENT! Your account is suspended. Verify your account immediately and enter your password to restore access. Click http://192.168.1.10/login"
+}
+```
+
+An example response structure:
+
+```json
+{
+  "scan_id": 13,
+  "scan_type": "EMAIL",
+  "result": "SUSPICIOUS",
+  "risk_score": 55,
+  "explanation": "Detected 3 potential phishing indicator(s).",
+  "indicators": [
+    "Urgent language detected",
+    "Possible request for sensitive information",
+    "URL indicator detected"
+  ],
+  "extracted_urls": [
+    "http://192.168.1.10/login"
+  ],
+  "recommendations": [
+    "Do not click suspicious links or open unexpected attachments.",
+    "Never share passwords, OTPs, or banking details in response to an email.",
+    "Verify the sender through an independently obtained official contact method."
+  ]
+}
+```
+
+*The example illustrates the response format. Actual explanations and indicators depend on the analyzer's implementation.*
+
+## 🔒 Security Considerations
+
+CyberShield is a learning and demonstration project. It should not be treated as a production-grade security service without further testing and hardening.
+
+* Never commit `.env` files or credentials.
+* Use strong, unique secrets for JWT signing.
+* Keep dependencies updated.
+* Validate user input on the backend.
+* Use HTTPS when deploying publicly.
+* Avoid submitting real passwords, OTPs, or sensitive personal information for analysis.
+* Treat scan results as advisory rather than definitive.
+* Do not automatically open or visit suspicious URLs during analysis.
+* Review database permissions and error handling before deployment.
+
+## 🚧 Future Enhancements
+
+Planned improvements include:
+
+* [ ] Improve the dashboard UI and risk-result visualizations.
+* [ ] Expand phishing detection rules and explanations.
+* [ ] Build an SMS and messaging-app analyzer.
+* [ ] Explore machine-learning-based phishing classification.
+* [ ] Add a browser extension for suspicious-link analysis.
+* [ ] Improve scan filtering and history management.
+* [ ] Add automated unit and integration tests.
+* [ ] Improve deployment, monitoring, and security hardening.
+* [ ] Explore email-header analysis and sender authentication checks.
+
+These items represent potential future work and are not necessarily implemented yet.
+
+## 🎓 Learning Outcomes
+
+This project provides practical experience with:
+
+* Full-stack web development.
+* REST API design and integration.
+* FastAPI application development.
+* MySQL database integration using SQLAlchemy.
+* JWT-based authentication.
+* Password hashing and secure credential handling.
+* Rule-based cybersecurity analysis.
+* Frontend and backend debugging.
+* Git and GitHub project management.
+
+## 👨‍💻 Author
+
+**Your Name**
+
+MCA Student | Aspiring Software Developer | Cybersecurity Enthusiast
+
+GitHub: `https://github.com/YOUR_USERNAME`
+
+LinkedIn: `YOUR_LINKEDIN_PROFILE_URL`
+
+Replace these placeholders with your actual profile details before publishing.
+
+## 📄 License
+
+This project is currently an academic learning project. If you intend to distribute it publicly, consider adding an appropriate open-source license, such as the MIT License, after deciding how you want others to use the code.
+
+---
+
+<p align="center">
+  <strong>CyberShield — Analyze. Detect. Protect.</strong>
+</p>
+
+<p align="center">
+  Built to explore practical cybersecurity concepts through full-stack development.
+</p>
