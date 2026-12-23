@@ -1,4 +1,4 @@
-const API_URL = "http://127.0.0.1:8000";
+const API_URL = "https://cyber-shield-wcy3.onrender.com";
 
 
 /* =========================
@@ -30,7 +30,6 @@ if (registerForm) {
 
             const message =
                 document.getElementById("registerMessage");
-
 
             message.innerText = "Creating account...";
 
