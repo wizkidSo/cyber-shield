@@ -1,6 +1,9 @@
 // CyberShield Background Service Worker
 
-const API_BASE_URL = "http://127.0.0.1:8000";
+const API_BASE_URL =
+    ["localhost", "127.0.0.1"].includes(window.location?.hostname)
+        ? "http://127.0.0.1:8000"
+        : "https://cyber-shield-wcy3.onrender.com";
 
 // Extension installation
 chrome.runtime.onInstalled.addListener(() => {
@@ -47,8 +50,12 @@ async function scanURL(url) {
 
     // Find the CyberShield dashboard tab
     const tabs = await chrome.tabs.query({
-        url: "http://127.0.0.1:5500/*"
-    });
+    url: [
+        "http://127.0.0.1:5500/*",
+        "http://localhost:5500/*",
+        "https://YOUR-FRONTEND-URL.onrender.com/*"
+    ]
+});
     console.log("Dashboard tabs found:", tabs);
 
     if (!tabs.length) {
