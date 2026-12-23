@@ -53,7 +53,7 @@ async function scanURL(url) {
     url: [
         "http://127.0.0.1:5500/*",
         "http://localhost:5500/*",
-        "https://YOUR-FRONTEND-URL.onrender.com/*"
+        "https://cyber-shield-frontend-hvig.onrender.com/*"
     ]
 });
     console.log("Dashboard tabs found:", tabs);
