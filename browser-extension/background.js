@@ -1,9 +1,6 @@
 // CyberShield Background Service Worker
 
-const API_BASE_URL =
-    ["localhost", "127.0.0.1"].includes(window.location?.hostname)
-        ? "http://127.0.0.1:8000"
-        : "https://cyber-shield-wcy3.onrender.com";
+const API_BASE_URL = "https://cyber-shield-wcy3.onrender.com";
 
 // Extension installation
 chrome.runtime.onInstalled.addListener(() => {
